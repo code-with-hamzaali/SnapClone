@@ -1,0 +1,128 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Poppins", sans-serif;
+}
+
+body {
+  background: #f5f5f5;
+  color: #333;
+}
+
+/* Header */
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  background: white;
+  border-bottom: 1px solid #ddd;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+.logo {
+  font-size: 1.3rem;
+  font-weight: bold;
+}
+.top-nav button {
+  background: none;
+  border: none;
+  font-size: 1.2rem;
+  margin-left: 1rem;
+  cursor: pointer;
+}
+
+/* Stories */
+.stories {
+  display: flex;
+  overflow-x: auto;
+  padding: 0.8rem;
+  background: #fff;
+  border-bottom: 1px solid #ddd;
+}
+.story {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff0080, #ff8c00);
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-right: 10px;
+  cursor: pointer;
+  flex-shrink: 0;
+  font-weight: bold;
+}
+.add-story {
+  background: #ddd;
+  color: black;
+}
+
+/* Feed */
+.feed {
+  padding: 1rem;
+}
+.post {
+  background: white;
+  margin-bottom: 1.5rem;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+.post-header {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.8rem;
+  font-weight: bold;
+}
+.post img {
+  width: 100%;
+  display: block;
+}
+.post-actions {
+  display: flex;
+  gap: 1rem;
+  padding: 0.8rem;
+}
+.post-actions button {
+  font-size: 1.2rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.caption {
+  padding: 0 0.8rem 1rem;
+}
+
+/* Bottom Nav */
+.bottom-nav {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 0.5rem;
+  background: white;
+  border-top: 1px solid #ddd;
+  position: sticky;
+  bottom: 0;
+}
+.bottom-nav button {
+  background: none;
+  border: none;
+  font-size: 1.4rem;
+  cursor: pointer;
+  color: #555;
+}
+.bottom-nav button.active {
+  color: #ff0080;
+}
+.add-btn {
+  background: #ff0080;
+  color: white;
+  font-size: 1.8rem;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+}

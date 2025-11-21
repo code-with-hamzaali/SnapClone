@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>SnapClone — PRO UI</title>
+
+  <!-- meta polish -->
+  <meta name="theme-color" content="#fffc00" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0c0f15" media="(prefers-color-scheme: dark)">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <script src="https://kit.fontawesome.com/4a3b9e5e52.js" crossorigin="anonymous"></script>
+
+  <style>
+    :root{
+      --snap:#fffc00;
+      --bg:#f6f7fb;
+      --card:#ffffff;
+      --ink:#0f1220;
+      --sub:#6b7280;
+      --ring:rgba(0,0,0,.08);
+      --glass:rgba(255,255,255,.7);
+      --border:#e9eaf0;
+      --ok:#16a34a; --warn:#ef4444;
+    }
+    html[data-theme="dark"]{
+      --bg:#0c0f15; --card:#0f1420; --ink:#e7e9ee; --sub:#9aa3b2;
+      --ring:rgba(0,0,0,.45); --glass:rgba(16,20,30,.55); --border:#212836;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:var(--bg); color:var(--ink); -webkit-tap-highlight-color:transparent;
+    }
+    img{max-width:100%; display:block}
+    button{font:inherit}
+
+    /* App frame */
+    .app{
+      height:100svh; max-width:560px; margin:0 auto; display:flex; flex-direction:column;
+      background:linear-gradient(180deg,rgba(255,252,0,.06),transparent), var(--bg);
+      border-left:1px solid var(--border); border-right:1px solid var(--border);
+    }
+
+    /* Topbar */
+    .topbar{
+      height:60px; display:flex; align-items:center; gap:10px;
+      padding:0 12px; position:sticky; top:0; z-index:30;
+      background:var(--glass); backdrop-filter:saturate(150%) blur(12px);
+      border-bottom:1px solid var(--border);
+    }
+    .brand{
+      font-weight:800; letter-spacing:.2px; display:flex; align-items:center; gap:8px;
+      min-width:130px;
+    }
+    .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--snap);box-shadow:0 0 0 4px rgba(255,252,0,.25)}
+    .net{
+      display:flex; align-items:center; gap:6px; font-size:12px; color:var(--sub)
+    }
+    .net .led{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+    .net.offline .led{background:var(--warn)}
+    .search{
+      flex:1; display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:999px;
+      background:linear-gradient(145deg,rgba(255,255,255,.7),rgba(255,255,255,.4));
+      border:1px solid var(--border);
+    }
+    html[data-theme="dark"] .search{background:linear-gradient(145deg,rgba(255,255,255,.06),rgba(255,255,255,.03))}
+    .search input{border:0;background:transparent;outline:0;width:100%;color:var(--ink)}
+    .avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid var(--snap)}
+    .toggle{
+      width:44px;height:26px;border-radius:999px;position:relative;cursor:pointer; border:1px solid var(--border);
+      background:linear-gradient(145deg,rgba(255,255,255,.8),rgba(255,255,255,.5));
+    }
+    html[data-theme="dark"] .toggle{background:linear-gradient(145deg,rgba(255,255,255,.08),rgba(255,255,255,.03))}
+    .knob{
+      position:absolute; top:2px; left:2px; width:22px;height:22px;border-radius:50%;
+      background:#fff; box-shadow:0 6px 14px var(--ring); transition:transform .2s;
+      display:grid;place-items:center; font-size:12px; color:#111;
+    }
+    html[data-theme="dark"] .knob{transform:translateX(18px); background:#121622; color:#ffd400}
+
+    /* Screens */
+    .screens{flex:1; position:relative; overflow:hidden}
+    .screen{
+      position:absolute; inset:0; overflow:auto; padding-bottom:86px; opacity:0; transform:translateX(18px);
+      transition:.24s ease; pointer-events:none;
+    }
+    .screen.active{opacity:1; transform:none; pointer-events:auto}
+
+    /* Bottom nav */
+    .bottombar{position:sticky; bottom:10px; z-index:35; display:flex; justify-content:center; pointer-events:none}
+    .dock{
+      pointer-events:auto; display:flex; gap:8px; padding:8px; border-radius:20px;
+      background:var(--glass); backdrop-filter:saturate(150%) blur(12px); border:1px solid var(--border);
+      margin:0 auto;
+    }
+    .tab{
+      min-width:68px; padding:8px 10px; border-radius:14px; display:flex; flex-direction:column; align-items:center; gap:4px;
+      color:var(--sub); cursor:pointer; transition:.2s; position:relative; user-select:none;
+    }
+    .tab i{font-size:18px; transition:transform .2s}
+    .tab.active{background:linear-gradient(180deg,rgba(255,252,0,.25),transparent); color:var(--ink)}
+    .tab.active i{transform:translateY(-1px)}
+    .badge{position:absolute; top:0; right:10px; background:#ef4444; color:#fff; font-size:10px; padding:2px 6px; border-radius:999px; border:2px solid var(--card)}
+
+    /* CAMERA */
+    .camera{display:grid; grid-template-rows:1fr auto; background:#000}
+    .cam-view{position:relative; overflow:hidden; display:grid; place-items:center; background:#000}
+    .cam-bg{position:absolute; inset:0; background:#000 center/cover no-repeat; filter:contrast(1.05) saturate(1.08)}
+    video#camVideo{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#000}
+    .cam-overlay{position:absolute; inset:0; background:linear-gradient(to bottom,rgba(0,0,0,.25),rgba(0,0,0,.5))}
+    .cam-top{position:absolute; top:12px; left:12px; right:12px; display:flex; justify-content:space-between; color:#fff; z-index:2}
+    .pill{
+      padding:6px 10px; border-radius:999px; background:rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.25);
+      display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer; user-select:none;
+    }
+    .cam-controls{
+      display:flex; align-items:center; justify-content:center; gap:22px; padding:12px 0 16px;
+      background:linear-gradient(to top,rgba(0,0,0,.6),transparent)
+    }
+    .shutter{width:76px;height:76px;border-radius:50%; background:#fff; border:4px solid #000; box-shadow:0 12px 26px rgba(0,0,0,.35); transition:transform .08s}
+    .shutter:active{transform:scale(.94)}
+    .mini{width:44px;height:44px;border-radius:50%; display:grid; place-items:center; background:rgba(255,255,255,.85); border:1px solid #ddd}
+    .zoom{
+      position:absolute; left:50%; transform:translateX(-50%); bottom:96px; width:60%;
+      display:flex; align-items:center; gap:8px; color:#fff; font-size:12px; opacity:.95;
+    }
+    .zoom input{flex:1; appearance:none; height:4px; border-radius:99px; background:rgba(255,255,255,.45)}
+    .zoom input::-webkit-slider-thumb{appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid #000}
+
+    .countdown{
+      position:absolute; inset:0; display:none; place-items:center; color:#fff; font-weight:800; font-size:64px; text-shadow:0 8px 28px rgba(0,0,0,.6)
+    }
+    .countdown.show{display:grid}
+
+    /* STORIES */
+    .stories-wrap{padding:14px}
+    .row{display:flex; gap:14px; overflow:auto; padding-bottom:6px}
+    .story{flex:0 0 auto; width:76px; text-align:center; cursor:pointer; user-select:none}
+    .ring{width:72px;height:72px;border-radius:50%; padding:3px; background:radial-gradient(circle at 30% 30%, #ffd400, #ff7b00)}
+    .ring img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid var(--card)}
+    .story p{font-size:12px; margin-top:6px}
+    .add{display:grid; place-items:center; background:linear-gradient(145deg,#fafafa,#efefef); border:2px dashed #bbb}
+    html[data-theme="dark"] .add{background:linear-gradient(145deg,#0f1420,#0c101a); border-color:#344055}
+    .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:14px; padding:0 14px 16px}
+    .tile{background:var(--card); border-radius:16px; overflow:hidden; box-shadow:0 8px 20px var(--ring); transition:transform .18s; position:relative}
+    .tile:hover{transform:translateY(-2px)}
+    .tile img{width:100%; height:110px; object-fit:cover}
+    .tile h4{margin:10px 12px 12px; font-size:14px}
+    .tile .save{position:absolute; right:8px; top:8px; width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.9);border:1px solid #e5e7eb}
+
+    /* STORY VIEWER */
+    .modal{position:fixed; inset:0; display:none; place-items:center; background:rgba(0,0,0,.9); z-index:60}
+    .modal.active{display:grid}
+    .viewer{width:min(92vw,420px); height:min(92vh,720px); background:#000; border-radius:18px; overflow:hidden; position:relative; box-shadow:0 20px 60px rgba(0,0,0,.6)}
+    .media{position:absolute; inset:0; background:#000 center/cover no-repeat}
+    .progress{position:absolute; top:10px; left:10px; right:10px; height:3.5px; background:rgba(255,255,255,.25); border-radius:999px; overflow:hidden}
+    .progress > span{display:block;height:100%;width:0;background:#fff}
+    .vtop{position:absolute; top:14px; left:14px; right:14px; display:flex; align-items:center; gap:10px; color:#fff}
+    .vtop img{width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.85)}
+    .hotzones{position:absolute; inset:0; display:grid; grid-template-columns:1fr 1fr}
+    .vbtns{position:absolute; bottom:14px; left:0; right:0; display:flex; justify-content:center; gap:14px}
+    .closex{position:absolute; top:10px; right:10px; color:#fff; font-size:20px; cursor:pointer}
+
+    /* CHAT */
+    .list{padding:10px}
+    .chat-item{display:flex; align-items:center; justify-content:space-between; padding:12px 8px; border-bottom:1px solid var(--border); cursor:pointer}
+    .left{display:flex; align-items:center; gap:10px}
+    .left img{width:48px;height:48px;border-radius:50%;object-fit:cover}
+    .meta h4{margin:0;font-size:15px}
+    .meta p{margin:2px 0 0; font-size:12px; color:var(--sub)}
+    .time{font-size:12px; color:var(--sub)}
+    .pill-badge{background:#ef4444;color:#fff;font-size:11px;padding:2px 8px;border-radius:999px}
+
+    .chat-views{position:relative; height:100%}
+    .chat-list-view,.chat-thread-view{
+      position:absolute; inset:0; background:var(--bg); transition:transform .28s ease, opacity .28s ease;
+    }
+    .chat-list-view.active{transform:translateX(0); opacity:1}
+    .chat-thread-view{transform:translateX(100%); opacity:0; display:flex; flex-direction:column}
+    .chat-thread-view.active{transform:translateX(0); opacity:1}
+    .chat-thread-header{
+      position:sticky; top:0; display:flex; align-items:center; gap:10px; padding:10px; background:var(--glass);
+      backdrop-filter:saturate(150%) blur(12px); border-bottom:1px solid var(--border); z-index:2
+    }
+    .chat-thread-body{padding:12px; display:flex; flex-direction:column; gap:8px; flex:1; overflow:auto}
+    .composer{display:flex; gap:8px; padding:10px; border-top:1px solid var(--border); background:var(--card)}
+    .composer input{flex:1; height:40px; border-radius:10px; border:1px solid var(--border); padding:0 12px; background:var(--bg); color:var(--ink)}
+    .composer button{height:40px; border-radius:10px; border:1px solid var(--border); background:linear-gradient(145deg,rgba(255,252,0,.9),#ffe44d); font-weight:700; cursor:pointer}
+    .bubble{max-width:72%; padding:10px 12px; border-radius:14px}
+    .from-them{background:var(--card); border:1px solid var(--border)}
+    .from-me{background:#ffe44d; align-self:flex-end}
+    .back-btn{border:0;background:transparent;font-size:18px;cursor:pointer}
+
+    /* FRIENDS */
+    .friends-wrap{padding:14px}
+    .row2{display:flex; gap:8px; margin-bottom:12px}
+    .row2 input,.row2 button{height:42px;border-radius:10px;border:1px solid var(--border); padding:0 12px}
+    .row2 input{flex:1;background:var(--card); color:var(--ink)}
+    .row2 button{background:linear-gradient(145deg,rgba(255,252,0,.9),#ffe44d); cursor:pointer; font-weight:700}
+    .friends{display:grid; gap:10px}
+    .friend{display:flex; align-items:center; justify-content:space-between; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:10px}
+    .friend .left img{width:42px;height:42px}
+    .friend .act{display:flex; gap:8px}
+
+    /* PROFILE */
+    .profile{padding:20px 16px; display:flex; flex-direction:column; align-items:center; gap:10px}
+    .pfp{width:86px;height:86px;border-radius:50%;object-fit:cover;border:4px solid var(--snap)}
+    .score{display:flex; gap:8px; align-items:center; background:linear-gradient(145deg,var(--card),rgba(255,255,255,.6)); padding:8px 12px; border-radius:999px; border:1px solid var(--border)}
+    .cards{width:100%; display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px}
+    .card{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px; box-shadow:0 8px 20px var(--ring)}
+    .card h5{margin:0 0 8px}
+    .rowx{display:flex; align-items:center; justify-content:space-between; font-size:14px; padding:6px 0}
+    .rowx + .rowx{border-top:1px dashed var(--border)}
+    .wide{grid-column:1/-1}
+
+    /* micro interactions */
+    .tap{animation:tap .4s}
+    @keyframes tap{50%{transform:scale(.96)}}
+    .pop{animation:pop .24s}
+    @keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:scale(1);opacity:1}}
+    @media (prefers-reduced-motion: reduce){
+      .screen,.tab i{transition:none}
+      .tap,.pop{animation:none}
+    }
+
+    .toast{
+      position:fixed; left:50%; transform:translateX(-50%); bottom:86px;
+      background:var(--ink); color:#fff; padding:10px 14px; border-radius:12px;
+      box-shadow:0 8px 24px rgba(0,0,0,.25); font-size:13px; display:none; z-index:80
+    }
+    .toast.show{display:block}
+
+    @media (max-width:520px){ .tab span{font-size:11px} .tab{min-width:62px} }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <!-- Topbar -->
+  <header class="topbar" aria-label="Top Navigation">
+    <div class="brand"><span class="dot"></span>SnapClone</div>
+    <div class="net" id="net"><span class="led"></span><span id="netTxt">Online</span></div>
+    <div class="search" role="search">
+      <i class="fas fa-search" aria-hidden="true"></i>
+      <input id="globalSearch" placeholder="Search friends & stories" aria-label="Search">
+    </div>
+    <div class="toggle" id="themeToggle" title="Toggle theme" role="switch" aria-checked="false">
+      <div class="knob"><i class="fas fa-sun"></i></div>
+    </div>
+    <img class="avatar" src="./images.jpg" alt="Me">
+  </header>
+
+  <!-- Screens -->
+  <main class="screens" id="screens">
+    <!-- CAMERA -->
+    <section class="screen camera active" data-tab="camera" aria-label="Camera">
+      <div class="cam-view">
+        <div class="cam-bg" id="camBg" aria-hidden="true"></div>
+        <video id="camVideo" autoplay playsinline muted></video>
+        <div class="cam-overlay" aria-hidden="true"></div>
+        <div class="cam-top">
+          <div class="pill" id="btnTorch" aria-label="Toggle Flash"><i class="fas fa-bolt"></i> Flash</div>
+          <div class="pill" id="btnFlip" aria-label="Flip Camera"><i class="fas fa-sync-alt"></i> Flip</div>
+        </div>
+        <div class="zoom" id="zoomWrap" hidden>
+          <span>0.5x</span>
+          <input id="zoom" type="range" min="1" max="3" step="0.1" value="1" aria-label="Zoom">
+          <span>3x</span>
+        </div>
+        <div class="countdown" id="countdown">3</div>
+      </div>
+      <div class="cam-controls">
+        <button class="mini" id="btnPick" title="Pick image" aria-label="Pick from gallery"><i class="fas fa-images"></i></button>
+        <input type="file" id="filePick" accept="image/*" hidden>
+        <button class="shutter" id="btnSnap" title="Capture" aria-label="Capture photo"></button>
+        <button class="mini" id="btnTimer" title="Timer" aria-pressed="false"><i class="fas fa-stopwatch"></i></button>
+      </div>
+      <canvas id="snapCanvas" width="1080" height="1920" style="display:none"></canvas>
+    </section>
+
+    <!-- STORIES -->
+    <section class="screen" data-tab="stories" aria-label="Stories">
+      <div class="stories-wrap">
+        <div class="row">
+          <div class="story" id="btnAddStory" tabindex="0">
+            <div class="ring add"><i class="fas fa-plus"></i></div>
+            <p>Add</p>
+          </div>
+          <div class="story" data-story="1"><div class="ring"><img src="https://i.pravatar.cc/100?img=11" alt=""></div><p>Ayesha</p></div>
+          <div class="story" data-story="2"><div class="ring"><img src="https://i.pravatar.cc/100?img=15" alt=""></div><p>Ali</p></div>
+          <div class="story" data-story="3"><div class="ring"><img src="https://i.pravatar.cc/100?img=19" alt=""></div><p>Hina</p></div>
+          <div class="story" data-story="4"><div class="ring"><img src="https://i.pravatar.cc/100?img=23" alt=""></div><p>Usman</p></div>
+          <div class="story" data-story="5"><div class="ring"><img src="https://i.pravatar.cc/100?img=28" alt=""></div><p>Sara</p></div>
+        </div>
+      </div>
+      <div class="grid" id="reels" aria-live="polite">
+        <!-- reels injected & persisted -->
+      </div>
+    </section>
+
+    <!-- CHAT -->
+    <section class="screen" data-tab="chat" aria-label="Chat">
+      <div class="chat-views">
+        <!-- list -->
+        <div class="chat-list-view active" id="chatListView">
+          <div class="list" id="chatList">
+            <div class="chat-item" data-user="Hamza">
+              <div class="left">
+                <img src="https://i.pravatar.cc/80?img=32" alt="">
+                <div class="meta"><h4>Hamza <span class="pill-badge">🔥 128</span></h4><p>Typing…</p></div>
+              </div>
+              <div class="time">1m</div>
+            </div>
+            <div class="chat-item" data-user="Sarah">
+              <div class="left"><img src="https://i.pravatar.cc/80?img=36" alt=""><div class="meta"><h4>Sarah</h4><p>Opened • 1h ago</p></div></div>
+              <div class="time">1h</div>
+            </div>
+            <div class="chat-item" data-user="Ali">
+              <div class="left"><img src="https://i.pravatar.cc/80?img=41" alt=""><div class="meta"><h4>Ali</h4><p>New Snap 📸</p></div></div>
+              <div class="time">3h</div>
+            </div>
+            <div class="chat-item" data-user="Ayesha">
+              <div class="left"><img src="https://i.pravatar.cc/80?img=44" alt=""><div class="meta"><h4>Ayesha</h4><p>Streak safe ✅</p></div></div>
+              <div class="time">Yesterday</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- thread -->
+        <div class="chat-thread-view" id="chatThreadView">
+          <div class="chat-thread-header">
+            <button class="back-btn" id="backBtn" aria-label="Back">←</button>
+            <img id="threadAvatar" src="" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid var(--border)" alt="">
+            <strong id="chatUser">Chat</strong>
+          </div>
+          <div class="chat-thread-body" id="chatBody">
+            <div class="bubble from-them">Hello 👋</div>
+            <div class="bubble from-me">Hi! Kya scene hai?</div>
+          </div>
+          <div class="composer">
+            <input id="msgInput" placeholder="Send a chat…" />
+            <button id="sendMsg"><i class="fas fa-paper-plane"></i></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FRIENDS -->
+    <section class="screen" data-tab="friends" aria-label="Friends">
+      <div class="friends-wrap">
+        <div class="row2">
+          <input type="text" id="friendSearch" placeholder="Search friends…">
+          <input type="text" id="friendName" placeholder="Add friend name">
+          <button id="addFriend">Add</button>
+        </div>
+        <div class="friends" id="friendsList"></div>
+      </div>
+    </section>
+
+    <!-- PROFILE -->
+    <section class="screen" data-tab="profile" aria-label="Profile">
+      <div class="profile">
+        <img class="pfp" src="./images.jpg" alt="">
+        <h2>HAMZA ALI</h2>
+        <div class="score"><i class="fas fa-fire"></i> Snap Score: <span id="snapScore">12,480</span></div>
+        <div class="cards">
+          <div class="card">
+            <h5>Friends</h5>
+            <div class="rowx">Besties <span>Sarah, Ali</span></div>
+            <div class="rowx">Recents <span>Hina, Usman</span></div>
+          </div>
+          <div class="card">
+            <h5>Memories</h5>
+            <div class="rowx">Saved Snaps <span id="savedCount">0</span></div>
+            <div class="rowx">Stories Archive <span>38</span></div>
+          </div>
+          <div class="card wide">
+            <h5>Settings</h5>
+            <div class="rowx">Notifications <span>On</span></div>
+            <div class="rowx">Two-step Login <span>Enabled</span></div>
+            <div class="rowx">Privacy <span>Friends Only</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Dock -->
+  <nav class="bottombar" aria-label="Bottom Navigation">
+    <div class="dock" id="dock">
+      <div class="tab active" data-tab="camera"><i class="fas fa-camera"></i><span>Camera</span></div>
+      <div class="tab" data-tab="stories"><i class="fas fa-play-circle"></i><span>Stories</span></div>
+      <div class="tab" data-tab="chat"><i class="fas fa-comment-dots"></i><span>Chat</span><span class="badge" id="chatBadge">3</span></div>
+      <div class="tab" data-tab="friends"><i class="fas fa-user-friends"></i><span>Friends</span></div>
+      <div class="tab" data-tab="profile"><i class="fas fa-user"></i><span>Profile</span></div>
+    </div>
+  </nav>
+</div>
+
+<!-- Story Viewer Modal -->
+<div class="modal" id="storyModal" aria-hidden="true">
+  <div class="viewer">
+    <div class="closex" id="closeStory" aria-label="Close"><i class="fas fa-times"></i></div>
+    <div class="progress"><span id="storyProgress"></span></div>
+    <div class="vtop">
+      <img id="svAvatar" src="" alt="">
+      <div id="svName">Story</div>
+    </div>
+    <div class="media" id="svMedia"></div>
+    <div class="hotzones" id="hotzones" aria-hidden="true">
+      <div id="hzLeft"></div>
+      <div id="hzRight"></div>
+    </div>
+    <div class="vbtns">
+      <button class="mini" id="prevStory" title="Prev" aria-label="Previous"><i class="fas fa-chevron-left"></i></button>
+      <button class="mini" id="nextStory" title="Next" aria-label="Next"><i class="fas fa-chevron-right"></i></button>
+      <button class="mini" id="reactStory" title="React"><i class="far fa-smile"></i></button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Saved</div>
+
+<script>
+/* ========= helpers ========= */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const vibrate = ms => navigator.vibrate?.(ms);
+const toast = (msg, ms=1500) => {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  setTimeout(()=> t.classList.remove('show'), ms);
+};
+const saveLS = (k,v) => localStorage.setItem(k, JSON.stringify(v));
+const readLS = (k, d=[]) => JSON.parse(localStorage.getItem(k) || JSON.stringify(d));
+
+/* ========= Theme ========= */
+const themeToggle = $('#themeToggle');
+const knob = themeToggle.querySelector('.knob');
+function setTheme(mode){
+  document.documentElement.setAttribute('data-theme', mode);
+  localStorage.setItem('snap_theme', mode);
+  knob.innerHTML = mode === 'dark' ? '<i class="fas fa-moon"></i>' : '<i class="fas fa-sun"></i>';
+  themeToggle.setAttribute('aria-checked', mode==='dark' ? 'true':'false');
+}
+setTheme(localStorage.getItem('snap_theme') || 'light');
+themeToggle.addEventListener('click', ()=>{
+  const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+  setTheme(next);
+  themeToggle.classList.add('tap'); setTimeout(()=>themeToggle.classList.remove('tap'),300);
+});
+
+/* ========= Network status ========= */
+const net = $('#net'), netTxt = $('#netTxt');
+function updateNet(){
+  const online = navigator.onLine;
+  net.classList.toggle('offline', !online);
+  netTxt.textContent = online ? 'Online' : 'Offline';
+}
+window.addEventListener('online', updateNet);
+window.addEventListener('offline', updateNet);
+updateNet();
+
+/* ========= Navigation + swipe ========= */
+const order = ['camera','stories','chat','friends','profile'];
+const tabs   = $$('.tab');
+const screens= $$('.screen');
+function activate(name){
+  tabs.forEach(t=>t.classList.toggle('active', t.dataset.tab===name));
+  screens.forEach(s=>s.classList.toggle('active', s.dataset.tab===name));
+  if(name==='camera') startCamera();
+}
+$('#dock').addEventListener('click', e=>{
+  const t = e.target.closest('.tab'); if(!t) return;
+  activate(t.dataset.tab); t.classList.add('tap'); setTimeout(()=>t.classList.remove('tap'),240);
+});
+const wrap = $('#screens');
+let startX=0, idx=0;
+function setByIndex(i){ idx=Math.max(0,Math.min(order.length-1,i)); activate(order[idx]); }
+wrap.addEventListener('touchstart', e=>{ startX=e.touches[0].clientX; }, {passive:true});
+wrap.addEventListener('touchend', e=>{
+  const dx = e.changedTouches[0].clientX - startX;
+  if(Math.abs(dx)>60){ setByIndex(idx+(dx<0?1:-1)); }
+  else{ const activeName = document.querySelector('.screen.active').dataset.tab; idx = order.indexOf(activeName); }
+});
+
+/* ========= Camera ========= */
+const camVideo = $('#camVideo');
+const camBg = $('#camBg');
+const canvas = $('#snapCanvas');
+const ctx = canvas.getContext('2d');
+const btnFlip = $('#btnFlip');
+const btnTorch = $('#btnTorch');
+const btnPick = $('#btnPick');
+const filePick = $('#filePick');
+const reels = $('#reels');
+const zoomWrap = $('#zoomWrap');
+const zoomInput = $('#zoom');
+const countdownEl = $('#countdown');
+
+let currentStream = null;
+let facing = 'environment';
+let torchOn = false;
+let useTimer = false;
+
+async function startCamera(){
+  try{
+    if(currentStream){ currentStream.getTracks().forEach(t=>t.stop()); }
+    const constraints = {
+      audio:false,
+      video:{
+        facingMode: { ideal: facing },
+        width: { ideal: 1080 }, height: { ideal: 1920 },
+        zoom: true
+      }
+    };
+    const stream = await navigator.mediaDevices.getUserMedia(constraints);
+    currentStream = stream;
+    camVideo.srcObject = stream;
+    camBg.style.backgroundImage = '';
+    await camVideo.play();
+
+    // show zoom if supported
+    const track = stream.getVideoTracks?.()[0];
+    const caps = track.getCapabilities?.() || {};
+    zoomWrap.hidden = !(caps.zoom);
+    if(caps.zoom){
+      zoomInput.min = caps.zoom.min ?? 1;
+      zoomInput.max = caps.zoom.max ?? 3;
+      zoomInput.step = caps.zoom.step ?? 0.1;
+      zoomInput.value = (track.getSettings?.().zoom ?? 1);
+    }
+
+    await setTorch(false);
+  }catch(err){
+    console.warn('Camera error:', err);
+    // scenic fallback
+    const camImgs = [
+      'https://images.unsplash.com/photo-1483683803809-43d7b16d8f0d?q=80&w=1400&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1508057198894-247b23fe5ade?q=80&w=1400&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?q=80&w=1400&auto=format&fit=crop'
+    ];
+    let camIdx = 0;
+    camBg.style.backgroundImage=`url('${camImgs[0]}')`;
+    setInterval(()=>{ camIdx=(camIdx+1)%camImgs.length; camBg.style.backgroundImage=`url('${camImgs[camIdx]}')`; }, 5000);
+  }
+}
+async function setTorch(on){
+  try{
+    const track = currentStream?.getVideoTracks?.()[0];
+    if(!track) return false;
+    const caps = track.getCapabilities?.();
+    if(caps && 'torch' in caps){
+      await track.applyConstraints({ advanced: [{ torch: on }] });
+      torchOn = on; return true;
+    }
+  }catch(e){}
+  return false;
+}
+btnFlip.addEventListener('click', async ()=>{
+  facing = (facing === 'environment') ? 'user' : 'environment';
+  await startCamera(); vibrate?.(10);
+});
+btnTorch.addEventListener('click', async ()=>{
+  const ok = await setTorch(!torchOn);
+  if(!ok) alert('Flash/Torch yeh device/browser par supported nahi hai.');
+});
+zoomInput.addEventListener('input', ()=>{
+  const track = currentStream?.getVideoTracks?.()[0];
+  track?.applyConstraints({ advanced:[{ zoom: Number(zoomInput.value) }] });
+});
+
+$('#btnTimer').addEventListener('click', (e)=>{
+  useTimer = !useTimer;
+  e.currentTarget.setAttribute('aria-pressed', String(useTimer));
+  toast(useTimer ? 'Timer: 3s' : 'Timer off');
+});
+
+btnPick.addEventListener('click', ()=> filePick.click());
+filePick.addEventListener('change', ()=>{
+  const file = filePick.files[0];
+  if(!file) return;
+  const url = URL.createObjectURL(file);
+  addTile(url, 'From gallery');
+  incSaved();
+});
+
+function captureFrame(){
+  if(camVideo.readyState >= 2){
+    const vw = camVideo.videoWidth || 1080;
+    const vh = camVideo.videoHeight || 1920;
+    canvas.width = vw; canvas.height = vh;
+    ctx.drawImage(camVideo, 0, 0, vw, vh);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+    addTile(dataUrl, 'New snap • just now');
+    incSaved();
+    // hint stories tab
+    const target = document.querySelector('.tab[data-tab="stories"]');
+    target?.animate?.([{transform:'scale(1)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:380});
+    vibrate?.(20);
+  }
+}
+$('#btnSnap').addEventListener('click', async ()=>{
+  if(useTimer){
+    countdownEl.classList.add('show');
+    for(let n=3;n>0;n--){
+      countdownEl.textContent = n;
+      await new Promise(r=>setTimeout(r, 900));
+    }
+    countdownEl.classList.remove('show');
+  }
+  captureFrame();
+});
+
+function addTile(src, title){
+  const tile = document.createElement('article');
+  tile.className='tile pop';
+  tile.innerHTML = `
+    <button class="save" title="Download"><i class="fas fa-download"></i></button>
+    <img src="${src}" alt="">
+    <h4>${title}</h4>
+  `;
+  const saveBtn = tile.querySelector('.save');
+  saveBtn.addEventListener('click', ()=>{
+    const a = document.createElement('a');
+    a.href = src; a.download = 'snap.jpg'; a.click();
+    toast('Downloaded');
+  });
+  reels.prepend(tile);
+  // persist
+  const arr = readLS('reels');
+  arr.unshift({src, title});
+  saveLS('reels', arr.slice(0,12));
+}
+
+/* ========= Reels persistence ========= */
+function loadReels(){
+  const arr = readLS('reels');
+  reels.innerHTML = '';
+  if(arr.length===0){
+    // seed sample
+    ['https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?q=80&w=1200&auto=format&fit=crop',
+     'https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=1200&auto=format&fit=crop',
+     'https://images.unsplash.com/photo-1483683804023-6ccdb62f86ef?q=80&w=1200&auto=format&fit=crop'
+    ].forEach((u,i)=>addTile(u, i===0?'Sunset drive with friends': i===1?'Best street food in town':'Hidden hiking spots'));
+  }else{
+    arr.forEach(t=>addTile(t.src, t.title));
+  }
+}
+function incSaved(){
+  const el = $('#savedCount');
+  el.textContent = String(Number(el.textContent||'0')+1);
+}
+
+/* ========= Stories ========= */
+const storyData = {
+  1:{name:'Ayesha', avatar:'https://i.pravatar.cc/100?img=11', media:'https://images.unsplash.com/photo-1532634896-26909d0d4b6a?q=80&w=1200&auto=format&fit=crop'},
+  2:{name:'Ali',    avatar:'https://i.pravatar.cc/100?img=15', media:'https://images.unsplash.com/photo-1542038784456-1ea8e935640e?q=80&w=1200&auto=format&fit=crop'},
+  3:{name:'Hina',   avatar:'https://i.pravatar.cc/100?img=19', media:'https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1200&auto=format&fit=crop'},
+  4:{name:'Usman',  avatar:'https://i.pravatar.cc/100?img=23', media:'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?q=80&w=1200&auto=format&fit=crop'},
+  5:{name:'Sara',   avatar:'https://i.pravatar.cc/100?img=28', media:'https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?q=80&w=1200&auto=format&fit=crop'}
+};
+$$('[data-story]').forEach(b=> b.addEventListener('click', ()=>openStory(Number(b.dataset.story))));
+
+const modal = $('#storyModal');
+const svMedia = $('#svMedia');
+const svAvatar= $('#svAvatar');
+const svName  = $('#svName');
+const progress= $('#storyProgress');
+let curStory=null, timer=null, elapsed=0, duration=5000, paused=false;
+
+function openStory(id){
+  const d = storyData[id]; if(!d) return;
+  curStory=id; elapsed=0; progress.style.width='0%';
+  svMedia.style.backgroundImage=`url('${d.media}')`;
+  svAvatar.src=d.avatar; svName.textContent=d.name;
+  modal.classList.add('active');
+  startProgress();
+}
+function startProgress(){
+  clearInterval(timer); paused=false;
+  timer=setInterval(()=>{
+    if(paused) return;
+    elapsed+=100; progress.style.width = Math.min(100,(elapsed/duration)*100)+'%';
+    if(elapsed>=duration){ nextStory(); }
+  },100);
+}
+function nextStory(){
+  const ids = Object.keys(storyData).map(Number).sort((a,b)=>a-b);
+  const i = ids.indexOf(curStory);
+  if(i < ids.length-1){ openStory(ids[i+1]); } else { closeStory(); }
+}
+function prevStory(){
+  const ids = Object.keys(storyData).map(Number).sort((a,b)=>a-b);
+  const i = ids.indexOf(curStory);
+  if(i>0){ openStory(ids[i-1]); }
+}
+function closeStory(){ clearInterval(timer); modal.classList.remove('active'); }
+$('#nextStory').onclick=nextStory;
+$('#prevStory').onclick=prevStory;
+$('#closeStory').onclick=closeStory;
+modal.addEventListener('click', e=>{ if(e.target===modal) closeStory(); });
+
+// tap zones + hold to pause
+$('#hzLeft').addEventListener('click', prevStory);
+$('#hzRight').addEventListener('click', nextStory);
+['mousedown','touchstart'].forEach(ev=>{
+  svMedia.addEventListener(ev, ()=>{ paused=true; });
+});
+['mouseup','mouseleave','touchend','touchcancel'].forEach(ev=>{
+  svMedia.addEventListener(ev, ()=>{ paused=false; });
+});
+
+// Add story
+$('#btnAddStory').addEventListener('click', ()=>{
+  const url = prompt('Paste an image URL for your story:');
+  if(!url) return;
+  const id = Math.max(...Object.keys(storyData).map(Number))+1;
+  storyData[id] = {name:'You', avatar:'https://i.pravatar.cc/100?img=5', media:url};
+  const bubble = document.createElement('div');
+  bubble.className='story'; bubble.dataset.story=id;
+  bubble.innerHTML = `<div class="ring"><img src="https://i.pravatar.cc/100?img=5" alt=""></div><p>You</p>`;
+  bubble.addEventListener('click', ()=>openStory(id));
+  document.querySelector('.stories-wrap .row').appendChild(bubble);
+  toast('Story added');
+});
+
+/* ========= Chat ========= */
+const chatListView = $('#chatListView');
+const chatThreadView = $('#chatThreadView');
+const chatUser = $('#chatUser');
+const backBtn = $('#backBtn');
+const threadAvatar = $('#threadAvatar');
+const chatBody = $('#chatBody');
+const msgInput = $('#msgInput');
+const sendMsg = $('#sendMsg');
+
+$$('#chatList .chat-item').forEach(item=>{
+  item.addEventListener('click', ()=>{
+    const user = item.dataset.user || item.querySelector('.meta h4')?.textContent || 'Chat';
+    const img = item.querySelector('img')?.src;
+    chatUser.textContent = user.replace(/🔥.*$/,'').trim();
+    if(img) threadAvatar.src = img;
+    chatListView.classList.remove('active');
+    chatThreadView.classList.add('active');
+  });
+});
+backBtn.addEventListener('click', ()=>{
+  chatThreadView.classList.remove('active');
+  chatListView.classList.add('active');
+});
+
+function pushMessage(text, me=true){
+  const b = document.createElement('div');
+  b.className = 'bubble ' + (me?'from-me':'from-them');
+  b.textContent = text;
+  chatBody.appendChild(b);
+  chatBody.scrollTop = chatBody.scrollHeight;
+}
+sendMsg.addEventListener('click', ()=>{
+  const txt = msgInput.value.trim(); if(!txt) return;
+  pushMessage(txt, true); msgInput.value='';
+  setTimeout(()=> pushMessage('👍', false), 600);
+});
+msgInput.addEventListener('keydown', e=>{
+  if(e.key==='Enter'){ sendMsg.click(); }
+});
+
+/* ========= Friends (persist) ========= */
+const friendsList = $('#friendsList');
+let friendsData = readLS('friends', [
+  {name:'Ayesha', img:'https://i.pravatar.cc/80?img=21'},
+  {name:'Ali',    img:'https://i.pravatar.cc/80?img=22'},
+  {name:'Hina',   img:'https://i.pravatar.cc/80?img=23'},
+  {name:'Usman',  img:'https://i.pravatar.cc/80?img=24'},
+  {name:'Sara',   img:'https://i.pravatar.cc/80?img=25'},
+]);
+function renderFriends(list){
+  friendsList.innerHTML='';
+  list.forEach((f, i)=>{
+    const el = document.createElement('div');
+    el.className='friend';
+    el.innerHTML = `
+      <div class="left">
+        <img src="${f.img}" alt="">
+        <div>
+          <div style="font-weight:600">${f.name}</div>
+          <div style="font-size:12px;color:var(--sub)">Tap to chat</div>
+        </div>
+      </div>
+      <div class="act">
+        <button class="mini start" title="Chat"><i class="fas fa-comment"></i></button>
+        <button class="mini del" title="Remove"><i class="fas fa-user-minus"></i></button>
+      </div>
+    `;
+    el.querySelector('.start').addEventListener('click', ()=>{
+      activate('chat');
+      pushMessage(`Ping from ${f.name}`, false);
+      toast(`Opened chat with ${f.name}`);
+    });
+    el.querySelector('.del').addEventListener('click', ()=>{
+      friendsData = friendsData.filter((_,idx)=> idx!==i);
+      saveLS('friends', friendsData);
+      renderFriends(friendsData);
+      toast('Friend removed');
+    });
+    friendsList.appendChild(el);
+  });
+}
+renderFriends(friendsData);
+
+$('#addFriend').addEventListener('click', ()=>{
+  const name = $('#friendName').value.trim();
+  if(!name) return alert('Enter a name first');
+  friendsData.unshift({name, img:`https://i.pravatar.cc/80?u=${encodeURIComponent(name)}`});
+  $('#friendName').value='';
+  saveLS('friends', friendsData);
+  renderFriends(friendsData);
+  vibrate?.(10);
+  toast('Friend added');
+});
+$('#friendSearch').addEventListener('input', (e)=>{
+  const q = e.target.value.toLowerCase();
+  renderFriends(friendsData.filter(f=>f.name.toLowerCase().includes(q)));
+});
+
+/* ========= Global Search -> Friends quick open ========= */
+const globalSearch = $('#globalSearch');
+globalSearch.addEventListener('focus', ()=>{ activate('friends'); });
+globalSearch.addEventListener('input', (e)=>{
+  const q = e.target.value.toLowerCase();
+  renderFriends(friendsData.filter(f=>f.name.toLowerCase().includes(q)));
+});
+
+/* ========= Badges & boot ========= */
+const chatBadge = $('#chatBadge');
+setTimeout(()=>{ chatBadge.textContent='4'; },3500);
+
+if (location.protocol === 'https:' || location.hostname === 'localhost') {
+  startCamera();
+}
+loadReels();
+</script>
+</body>
+</html>

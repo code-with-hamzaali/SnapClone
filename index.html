@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SnapClone — Share moments at the speed of a tap.</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="landing.css">
+  <script src="https://kit.fontawesome.com/4a3b9e5e52.js" crossorigin="anonymous"></script>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header class="nav">
+    <div class="nav__left">
+      <span class="dot"></span>
+      <a href="#" class="brand">SnapClone</a>
+    </div>
+    <nav class="nav__links" id="navLinks">
+      <a href="#hero" class="link active">Home</a>
+      <a href="#features" class="link">Features</a>
+      <a href="#shots" class="link">Screenshots</a>
+      <a href="#pricing" class="link">Pricing</a>
+      <a href="#faq" class="link">FAQ</a>
+      <a href="#contact" class="link">Contact</a>
+    </nav>
+    <div class="nav__right">
+      <button id="themeToggle" class="icon-btn" title="Toggle theme"><i class="fas fa-sun"></i></button>
+      <a class="btn ghost" href="./app.html">Open App</a>
+      <button class="icon-btn" id="burger" aria-label="Menu"><i class="fas fa-bars"></i></button>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section id="hero" class="hero container">
+    <div class="hero__text">
+      <h1>Share moments at the speed of a tap.</h1>
+      <p>Lightning-fast, privacy-first, and gorgeous by default. A clean, modern social app UI.</p>
+      <div class="hero__cta">
+        <a class="btn primary" href="app.html">Open the App</a>
+        <a class="btn ghost" href="#features">See Features</a>
+      </div>
+      <form class="hero__form" id="newsletterTop">
+        <input type="email" placeholder="Enter your email" required>
+        <button class="btn primary" type="submit">Notify me</button>
+      </form>
+      <small>No spam. We’ll send a single demo link.</small>
+    </div>
+    <div class="hero__mock">
+      <div class="phone">
+        <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?q=80&w=1200&auto=format&fit=crop" alt="Story preview">
+        <div class="pill">Stories</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features" class="features container">
+    <h2>Built for creators, fast.</h2>
+    <p class="muted">Everything you need to launch a polished social experience.</p>
+    <div class="grid">
+      <article class="card"><i class="fas fa-camera"></i><h3>Instant Snaps</h3><p>One-tap capture with smooth micro-interactions.</p></article>
+      <article class="card"><i class="fas fa-comment-dots"></i><h3>Real-time Chats</h3><p>Typing indicators, read receipts, and reactions.</p></article>
+      <article class="card"><i class="fas fa-history"></i><h3>Stories</h3><p>Beautiful reels, progress bars, and viewer stats.</p></article>
+      <article class="card"><i class="fas fa-shield-alt"></i><h3>Privacy First</h3><p>End-to-end mindset, vanish mode, granular controls.</p></article>
+      <article class="card"><i class="fas fa-rocket"></i><h3>Blazing Fast</h3><p>Snappy UI, GPU-friendly animations, no bloat.</p></article>
+      <article class="card"><i class="fas fa-magic"></i><h3>AR Filters</h3><p>Face-tracking effects and playful stickers.</p></article>
+    </div>
+  </section>
+
+  <!-- Screenshots / Demo -->
+  <section id="shots" class="shots container">
+    <div class="shots__head">
+      <h2>See it in action</h2>
+      <p class="muted">Peek the core flows: Camera, Stories, Chat, and Profile.</p>
+    </div>
+    <div class="shots__grid">
+      <figure class="shot">
+        <img src="https://images.unsplash.com/photo-1483683804023-6ccdb62f86ef?q=80&w=1200&auto=format&fit=crop" alt="Camera">
+        <figcaption>Camera</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=1200&auto=format&fit=crop" alt="Stories">
+        <figcaption>Stories</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1200&auto=format&fit=crop" alt="Chat">
+        <figcaption>Chat</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?q=80&w=1200&auto=format&fit=crop" alt="Profile">
+        <figcaption>Profile</figcaption>
+      </figure>
+    </div>
+    <div class="center">
+      <a class="btn primary" href="app.html">Open Interactive Demo</a>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section id="pricing" class="pricing container">
+    <div class="pricing__head">
+      <h2>Simple pricing</h2>
+      <div class="toggle-wrap">
+        <span>Monthly</span>
+        <label class="switch">
+          <input type="checkbox" id="priceToggle">
+          <span class="slider"></span>
+        </label>
+        <span>Yearly <b class="save">save 20%</b></span>
+      </div>
+    </div>
+    <div class="pricing__grid">
+      <div class="price-card">
+        <h3>Free</h3>
+        <div class="money" data-m="$0" data-y="$0">$0</div>
+        <ul>
+          <li>Unlimited chats</li>
+          <li>Basic stories</li>
+          <li>Standard privacy</li>
+        </ul>
+        <a class="btn ghost" href="app.html">Start Free</a>
+      </div>
+      <div class="price-card popular">
+        <div class="badge">Popular</div>
+        <h3>Pro</h3>
+        <div class="money" data-m="$9/mo" data-y="$86/yr">$9/mo</div>
+        <ul>
+          <li>HD uploads</li>
+          <li>Creator analytics</li>
+          <li>Advanced privacy</li>
+          <li>Priority delivery</li>
+        </ul>
+        <a class="btn primary" href="app.html">Go Pro</a>
+      </div>
+      <div class="price-card">
+        <h3>Team</h3>
+        <div class="money" data-m="$29/mo" data-y="$278/yr">$29/mo</div>
+        <ul>
+          <li>Shared spaces</li>
+          <li>Admin controls</li>
+          <li>Export & audit logs</li>
+        </ul>
+        <a class="btn ghost" href="app.html">Start Team</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="testimonials container">
+    <h2>Loved by creators</h2>
+    <div class="t-grid">
+      <blockquote class="t-card">
+        <p>“The UI feels native-level smooth. We shipped a POC in days.”</p>
+        <footer><img src="https://i.pravatar.cc/80?img=31"><span>Hamza — Indie dev</span></footer>
+      </blockquote>
+      <blockquote class="t-card">
+        <p>“Stories & chat interactions are chef’s kiss. Clean and modern.”</p>
+        <footer><img src="https://i.pravatar.cc/80?img=14"><span>Sarah — Designer</span></footer>
+      </blockquote>
+      <blockquote class="t-card">
+        <p>“Dark mode + animations… our users keep saying ‘this slaps’.”</p>
+        <footer><img src="https://i.pravatar.cc/80?img=45"><span>Ali — Founder</span></footer>
+      </blockquote>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="faq container">
+    <h2>FAQ</h2>
+    <details>
+      <summary>Is SnapClone open source?</summary>
+      <p>This UI is yours to customize. Plug it into any backend you like.</p>
+    </details>
+    <details>
+      <summary>Does it work on mobile?</summary>
+      <p>Yes. The layout is fully responsive and touch-friendly.</p>
+    </details>
+    <details>
+      <summary>Can I add my own auth/database?</summary>
+      <p>Absolutely. Hook up Firebase, Supabase, or your Node/Flask API.</p>
+    </details>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact" class="contact container">
+    <h2>Contact</h2>
+    <form id="contactForm" novalidate>
+      <div class="row">
+        <input name="name" placeholder="Your name" required />
+        <input type="email" name="email" placeholder="Your email" required />
+      </div>
+      <textarea name="message" placeholder="Your message" required></textarea>
+      <button class="btn primary" type="submit">Send</button>
+      <p class="muted" id="contactMsg"></p>
+    </form>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer__grid">
+      <div class="footer__brand">
+        <span class="dot"></span><strong>SnapClone</strong>
+        <p class="muted">© <span id="yr"></span> SnapClone. All rights reserved.</p>
+      </div>
+      <form id="newsletter" class="footer__form">
+        <input type="email" placeholder="Your email" required>
+        <button class="btn primary" type="submit">Subscribe</button>
+      </form>
+      <div class="footer__links">
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scroll to top -->
+  <button id="toTop" class="toTop" aria-label="Back to top"><i class="fas fa-arrow-up"></i></button>
+
+  <script src="landing.js"></script>
+</body>
+</html>

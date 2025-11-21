@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>About — SnapClone</title>
+  <link rel="stylesheet" href="landing.css">
+  <script src="https://kit.fontawesome.com/4a3b9e5e52.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav__left"><span class="dot"></span><a href="index.html" class="brand">SnapClone</a></div>
+    <nav class="nav__links"><a href="index.html">Home</a><a href="about.html" class="active">About</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></nav>
+  </header>
+
+  <section class="container">
+    <h1>About SnapClone</h1>
+    <p>SnapClone is a modern, lightning-fast social app UI built with HTML, CSS, and JavaScript. It’s designed to help creators ship polished experiences quickly.</p>
+    <h2>Our Mission</h2>
+    <p>To empower indie makers, startups, and teams to build social apps that feel premium from day one.</p>
+    <h2>Why SnapClone?</h2>
+    <ul>
+      <li>⚡ Instant, mobile-first UI</li>
+      <li>🎨 Clean, modern design</li>
+      <li>🔒 Privacy-first mindset</li>
+      <li>🛠 Easy to extend</li>
+    </ul>
+  </section>
+
+  <footer class="footer"><p>© <span id="yr"></span> SnapClone</p></footer>
+  <script>document.getElementById("yr").textContent=new Date().getFullYear();</script>
+</body>
+</html>
